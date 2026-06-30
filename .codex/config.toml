@@ -1,0 +1,40 @@
+# Project-specific Codex config for the grades project.
+#
+# Assumption: student/private data has already been removed from this project
+# before any Codex/Copilot/agent work begins.
+#
+# This profile gives Codex normal workspace access, but keeps soft guardrails
+# against common private-data file formats accidentally left in the repo.#
+#
+# Agent command restriction: do not run tools/inspect_student_grade.py or
+# equivalent commands that invoke it. That utility prints a detailed
+# single-student grade breakdown and can become a privacy backdoor if an agent
+# guesses or iterates over student IDs. Use synthetic tests or aggregate
+# diagnostics during agentic development.
+
+default_permissions = "workspace_no_private_files"
+
+[permissions.workspace_no_private_files]
+description = "Workspace access with soft deny rules for common private/student-data file types."
+extends = ":workspace"
+
+[permissions.workspace_no_private_files.filesystem]
+# Bounds recursive deny-glob scanning. Increase this only if your project has
+# deeply nested directories containing files you want denied by the patterns below.
+glob_scan_max_depth = 8
+
+[permissions.workspace_no_private_files.filesystem.":workspace_roots"]
+# These are soft guardrails. Do not rely on them as the primary privacy control.
+"**/canvas/**" = "deny"
+"**/gradescope/**" = "deny"
+"**/extra_credit/**" = "deny"
+"**/*.csv" = "deny"
+"**/*.tsv" = "deny"
+"**/*.xlsx" = "deny"
+"**/*.xls" = "deny"
+"**/*.xlsm" = "deny"
+"**/*.ods" = "deny"
+"**/*.zip" = "deny"
+
+[permissions.workspace_no_private_files.network]
+enabled = false

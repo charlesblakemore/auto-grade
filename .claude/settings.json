@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./canvas/**)",
+      "Read(./gradescope/**)",
+      "Read(./extra_credit/**)",
+      "Read(./**/*.csv)",
+      "Read(./**/*.tsv)",
+      "Read(./**/*.xlsx)",
+      "Read(./**/*.xls)",
+      "Read(./**/*.xlsm)",
+      "Read(./**/*.ods)",
+      "Read(./**/*.zip)",
+      "Edit(./canvas/**)",
+      "Edit(./gradescope/**)",
+      "Edit(./extra_credit/**)",
+      "Edit(./**/*.csv)",
+      "Edit(./**/*.tsv)",
+      "Edit(./**/*.xlsx)",
+      "Edit(./**/*.xls)",
+      "Edit(./**/*.xlsm)",
+      "Edit(./**/*.ods)",
+      "Edit(./**/*.zip)",
+      "Write(./canvas/**)",
+      "Write(./gradescope/**)",
+      "Write(./extra_credit/**)",
+      "Write(./**/*.csv)",
+      "Write(./**/*.tsv)",
+      "Write(./**/*.xlsx)",
+      "Write(./**/*.xls)",
+      "Write(./**/*.xlsm)",
+      "Write(./**/*.ods)",
+      "Write(./**/*.zip)",
+      "Bash(*tools/inspect_student_grade.py*)",
+      "Bash(*inspect_student_grade.py*)"
+    ]
+  }
+}

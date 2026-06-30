@@ -1,0 +1,50 @@
+# Grade data (contains student information so ignore by default)
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.csv
+*.tsv
+*.zip
+canvas/
+gradescope/
+extra_credit/
+
+# Optional course-specific final exam regrade notes
+final_exam_regrades.txt
+
+# User-specific agent instructions
+.agents/
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+*.code-workspace
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Backup/temporary files
+*.bak
+*.tmp
+tmp/

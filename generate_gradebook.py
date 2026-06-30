@@ -71,7 +71,7 @@ def round_scores(df, extra_score_cols=None):
 
 def _decimal_number_format():
     decimals = getattr(config, 'OUTPUT_SCORE_DECIMAL_PLACES', 4)
-    return '0' if decimals == 0 else '0.' + ('0' * decimals)
+    return '0' if decimals == 0 else '0.' + ('#' * decimals)
 
 
 def create_summary_sheet(roster_df, overall_df):

@@ -123,7 +123,7 @@ Edit this file before running anything. Key settings:
 | `PRORATE_THRESHOLDS`        | Per-category pro-rate threshold (PSets/sub-skills/attendance/RQs only, not LAs)                                               |
 | `Z_SCORE_THRESHOLD`         | Scores below this fraction are excluded from z-score statistics (for withdraws etc)                                                               |
 | `GRADE_CUTOFFS`             | Final numerical thresholds for letter grades or S/NC cutoff                                                               |
-| `OUTPUT_SCORE_DECIMAL_PLACES` | Number of decimal places displayed for normalized scores in the main gradebook workbook; stored numeric values are rounded to one extra place |
+| `OUTPUT_SCORE_DECIMAL_PLACES` | Maximum number of decimal places displayed for normalized scores in the main gradebook workbook; trailing zeros are hidden, and stored numeric values are rounded to one extra place |
 | `DEBUG_LEVEL`               | Debug verbosity. Level 2 prints aggregate diagnostics only; it does not print student score samples |
 
 
@@ -301,7 +301,7 @@ Produces `<COURSE_PREFIX>_gradebook.xlsx` with the following sheets:
 | **Canvas Roster**        | Raw roster reference                                                                                        |
 | **Upload**               | Two-column upload sheet with headers `Student ID` and `Grade` (uses rounded-up letter grade by default) |
 
-All score values are normalized to [0, 1]. Main gradebook score columns are displayed with `OUTPUT_SCORE_DECIMAL_PLACES` decimal places, while the stored numeric values are rounded to one extra decimal place.
+All score values are normalized to [0, 1]. Main gradebook score columns are displayed with up to `OUTPUT_SCORE_DECIMAL_PLACES` decimal places, trailing zeros are hidden, and stored numeric values are rounded to one extra decimal place.
 
 ### Missing scores workbook
 

@@ -1277,6 +1277,11 @@ def _apply_missing_scores_column_widths(ws):
         ws.column_dimensions[column_letter].width = min(max_length + 2, max_column_width)
 
 
+def _decimal_number_format():
+    decimals = getattr(config, 'OUTPUT_SCORE_DECIMAL_PLACES', 4)
+    return '0' if decimals == 0 else '0.' + ('#' * decimals)
+
+
 def _round_missing_scores_output(df, columns, decimals=4, stat_rows_only=False):
     """Round calculated missing-score workbook values before writing."""
     df = df.copy()
@@ -1381,7 +1386,9 @@ def manage_missing_scores(la_data, pset_data, roster_df):
         wb = openpyxl.load_workbook(missing_file)
 
         # Helper to apply numeric format to a list of column headers
-        def _apply_numeric_format(ws, col_names, fmt='0.0000'):
+        def _apply_numeric_format(ws, col_names, fmt=None):
+            if fmt is None:
+                fmt = _decimal_number_format()
             header_cells = list(ws[1])
             header_map = {cell.value: idx+1 for idx, cell in enumerate(header_cells)}
             for col_name in col_names:
@@ -1404,14 +1411,14 @@ def manage_missing_scores(la_data, pset_data, roster_df):
             for i in range(1, config.N_LEARNING_ASSESSMENTS + 1):
                 exam_number_cols.extend([f'LA{i}', f'LA{i} Replacement'])
             exam_number_cols.append('Final')
-            _apply_numeric_format(ws, exam_number_cols, fmt='0.0000')
+            _apply_numeric_format(ws, exam_number_cols)
             _apply_missing_scores_column_widths(ws)
 
         # Format psets sheet (PS columns)
         if sheet_psets in wb.sheetnames:
             ws = wb[sheet_psets]
             pset_number_cols = [f'PS{i}' for i in range(1, config.N_PROBLEM_SETS + 1)]
-            _apply_numeric_format(ws, pset_number_cols, fmt='0.0000')
+            _apply_numeric_format(ws, pset_number_cols)
             _apply_missing_scores_column_widths(ws)
 
         wb.save(missing_file)

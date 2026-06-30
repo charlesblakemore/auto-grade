@@ -481,6 +481,10 @@ class SyntheticGradeLogicTests(unittest.TestCase):
                 self.assertEqual(worksheet.cell(row=2, column=1).value, "class_mean")
                 self.assertEqual(worksheet.cell(row=3, column=1).value, "class_std")
                 self.assertAlmostEqual(worksheet.cell(row=2, column=header_map["LA1"]).value, 0.9)
+                self.assertEqual(
+                    worksheet.cell(row=2, column=header_map["LA1"]).number_format,
+                    "0.####",
+                )
 
                 ada_row = next(
                     row for row in worksheet.iter_rows(min_row=4, values_only=True)
@@ -545,7 +549,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             )
             self.assertEqual(
                 worksheet.cell(row=2, column=col_idx).number_format,
-                "0.000",
+                "0.###",
             )
 
     def test_round_scores_uses_configured_output_precision(self):
@@ -569,7 +573,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
 
         self.assertEqual(rounded.loc[0, "overall"], 0.123)
         self.assertEqual(rounded.loc[0, "overall_revised"], 0.988)
-        self.assertEqual(worksheet.cell(row=2, column=3).number_format, "0.00")
+        self.assertEqual(worksheet.cell(row=2, column=3).number_format, "0.##")
 
     def test_learning_assessment_detail_rounds_numbered_la_scores(self):
         df = pd.DataFrame({
@@ -608,10 +612,10 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             cell.value: index + 1
             for index, cell in enumerate(worksheet[1])
         }
-        self.assertEqual(worksheet.cell(row=2, column=header_map["la1"]).number_format, "0.000")
-        self.assertEqual(worksheet.cell(row=2, column=header_map["la1_revised"]).number_format, "0.000")
-        self.assertEqual(worksheet.cell(row=2, column=header_map["final"]).number_format, "0.000")
-        self.assertNotEqual(worksheet.cell(row=2, column=header_map["la1_max"]).number_format, "0.000")
+        self.assertEqual(worksheet.cell(row=2, column=header_map["la1"]).number_format, "0.###")
+        self.assertEqual(worksheet.cell(row=2, column=header_map["la1_revised"]).number_format, "0.###")
+        self.assertEqual(worksheet.cell(row=2, column=header_map["final"]).number_format, "0.###")
+        self.assertNotEqual(worksheet.cell(row=2, column=header_map["la1_max"]).number_format, "0.###")
 
     def test_exam_replacement_uses_revised_la_distributions(self):
         roster = pd.DataFrame({

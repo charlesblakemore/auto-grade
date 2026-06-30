@@ -241,7 +241,6 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             "la2_revised": [7.0],
             "la2_max": [10.0],
             "final": [9.0],
-            "final_revised": [9.0],
             "final_max": [10.0],
         })
         attendance_df = pd.DataFrame({"SIS User ID": ["001"], "attendance": [1.0]})
@@ -252,6 +251,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
         self.assertAlmostEqual(result.loc[0, "pset_total_revised"], 9.0)
         self.assertAlmostEqual(result.loc[0, "pset_total_max"], 10.0)
         self.assertAlmostEqual(result.loc[0, "pset_revised"], 0.9)
+        self.assertNotIn("final_revised", result.columns)
 
     def test_extra_credit_sid_matching_handles_leading_zero_changes(self):
         pset_df = pd.DataFrame({
@@ -340,7 +340,6 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             "la3": [1.0],
             "la3_revised": [1.0],
             "final": [0.0],
-            "final_revised": [0.0],
             "attendance": [0.0],
             "rq": [0.0],
         })
@@ -512,7 +511,6 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             "final": [0.555555],
             "la": [0.456789],
             "la1_revised": [0.234567],
-            "final_revised": [0.666666],
         })
 
         with ConfigPatch(OUTPUT_SCORE_DECIMAL_PLACES=3):
@@ -585,7 +583,6 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             "la2": [7.555555555],
             "la2_revised": [7.444444444],
             "final": [9.333333333],
-            "final_revised": [9.333333333],
             "final_max": [10.123456789],
         })
 
@@ -607,6 +604,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
         self.assertEqual(rounded.loc[0, "la2"], 7.5556)
         self.assertEqual(rounded.loc[0, "final"], 9.3333)
         self.assertEqual(rounded.loc[0, "la1_max"], 10.123456789)
+        self.assertNotIn("final_revised", rounded.columns)
 
         header_map = {
             cell.value: index + 1

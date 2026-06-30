@@ -429,7 +429,7 @@ All scores are normalized to [0, 1].
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `ps{i}` / `ps{i}_revised` / `ps{i}_max`       | Per-PS raw scores                                                                                           |
 | `la{i}` / `la{i}_revised` / `la{i}_max`       | Per-LA raw scores                                                                                           |
-| `final` / `final_revised` / `final_max`       | Final exam raw scores                                                                                       |
+| `final` / `final_max`                         | Final exam raw score and max points; there is no `final_revised` column because the final has no revisions |
 | `pset` / `pset_revised`                       | PS category score [0, 1]                                                                                    |
 | `pset_subskills`                              | Problem set sub-skills score [0, 1]                                                                         |
 | `la{i}` / `la{i}_revised`                     | Individual LA score [0, 1]                                                                                  |

@@ -299,7 +299,8 @@ def process_all_las(roster_df, la_data):
             results.loc[results['SIS User ID'] == sid, f'la{i}_revised'] = scores['revised']
             results.loc[results['SIS User ID'] == sid, f'la{i}_max'] = scores['max']
 
-    # Process final exam (no revisions)
+    # Process final exam. There is no final_revised column because finals do
+    # not have revisions; manual replacement scores update final directly.
     if 'final' in la_data:
         final_df = la_data['final']
 
@@ -323,9 +324,6 @@ def process_all_las(roster_df, la_data):
             else:
                 results.loc[results['SIS User ID'] == sid, 'final'] = 0.0
                 results.loc[results['SIS User ID'] == sid, 'final_max'] = 0.0
-
-        # Final has no revisions
-        results['final_revised'] = results['final']
 
     return results
 
@@ -557,14 +555,11 @@ def calculate_category_scores(
     if 'final' in la_df.columns:
         weight = config.WEIGHTS.get('final', 0.0)
         norm_orig = (la_df['final'] / la_df['final_max'].replace(0, float('nan'))).fillna(0)
-        norm_rev = (la_df['final_revised'] / la_df['final_max'].replace(0, float('nan'))).fillna(0)
         results['final'] = norm_orig.values
-        results['final_revised'] = norm_rev.values
         la_contrib_original += norm_orig.values * weight
-        la_contrib_revised += norm_rev.values * weight
+        la_contrib_revised += norm_orig.values * weight
     else:
         results['final'] = 0.0
-        results['final_revised'] = 0.0
 
     # Weighted average [0,1] across all LAs — for display only
     if la_total_weight > 0:
@@ -636,7 +631,7 @@ def calculate_overall_grade(category_scores_df):
     w_final = config.WEIGHTS.get('final', 0.0)
     if w_final > 0 and 'final' in results.columns:
         la_contrib_original += results['final'] * w_final
-        la_contrib_revised += results['final_revised'] * w_final
+        la_contrib_revised += results['final'] * w_final
 
     weight_sum = sum(config.WEIGHTS.values())
     if weight_sum <= 0:

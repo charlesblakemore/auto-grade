@@ -31,7 +31,7 @@ def _category_score_columns(columns):
         'pset', 'pset_revised', 'pset_subskills',
         'attendance', 'rq',
         'la', 'la_revised',
-        'final', 'final_revised',
+        'final',
     }
     return [
         c for c in columns
@@ -42,7 +42,7 @@ def _category_score_columns(columns):
 def _learning_assessment_score_columns(columns):
     return [
         c for c in columns
-        if _is_numbered_la_score_column(c) or c in ('final', 'final_revised')
+        if _is_numbered_la_score_column(c) or c == 'final'
     ]
 
 

@@ -39,6 +39,13 @@ def _category_score_columns(columns):
     ]
 
 
+def _learning_assessment_score_columns(columns):
+    return [
+        c for c in columns
+        if _is_numbered_la_score_column(c) or c in ('final', 'final_revised')
+    ]
+
+
 def round_scores(df, extra_score_cols=None):
     df = df.copy()
     decimals = getattr(config, 'OUTPUT_SCORE_DECIMAL_PLACES', 4) + 1
@@ -256,6 +263,22 @@ def format_excel_sheet(ws, title):
         except Exception:
             pass
 
+    if title == config.SHEET_LEARNING_ASSESSMENTS:
+        try:
+            header_names = [cell.value for cell in ws[1]]
+            header_to_index = {name: idx for idx, name in enumerate(header_names, start=1)}
+
+            for name in _learning_assessment_score_columns(header_names):
+                col_idx = header_to_index.get(name)
+                if col_idx is None:
+                    continue
+                for row in ws.iter_rows(min_row=2, min_col=col_idx, max_col=col_idx, max_row=ws.max_row):
+                    for cell in row:
+                        if isinstance(cell.value, (int, float)):
+                            cell.number_format = _decimal_number_format()
+        except Exception:
+            pass
+
     # # Add borders
     # thin_border = Border(
     #     left=Side(style='thin'),
@@ -420,7 +443,10 @@ def main():
 
             # Learning Assessments detail
             la_detail_df = create_la_detail_sheet(roster_df, la_df)
-            round_scores(la_detail_df).to_excel(writer, sheet_name=config.SHEET_LEARNING_ASSESSMENTS, index=False)
+            round_scores(
+                la_detail_df,
+                extra_score_cols=_learning_assessment_score_columns(la_detail_df.columns),
+            ).to_excel(writer, sheet_name=config.SHEET_LEARNING_ASSESSMENTS, index=False)
 
             # Attendance (just reference)
             attendance_ref = roster_df[['Student', 'SIS User ID']].merge(

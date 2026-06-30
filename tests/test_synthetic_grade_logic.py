@@ -571,6 +571,48 @@ class SyntheticGradeLogicTests(unittest.TestCase):
         self.assertEqual(rounded.loc[0, "overall_revised"], 0.988)
         self.assertEqual(worksheet.cell(row=2, column=3).number_format, "0.00")
 
+    def test_learning_assessment_detail_rounds_numbered_la_scores(self):
+        df = pd.DataFrame({
+            "Student": ["Ada"],
+            "SIS User ID": ["001"],
+            "la1": [8.123456789],
+            "la1_revised": [8.987654321],
+            "la1_max": [10.123456789],
+            "la2": [7.555555555],
+            "la2_revised": [7.444444444],
+            "final": [9.333333333],
+            "final_revised": [9.333333333],
+            "final_max": [10.123456789],
+        })
+
+        with ConfigPatch(OUTPUT_SCORE_DECIMAL_PLACES=3):
+            rounded = generate_gradebook.round_scores(
+                df,
+                extra_score_cols=generate_gradebook._learning_assessment_score_columns(df.columns),
+            )
+
+            workbook = openpyxl.Workbook()
+            worksheet = workbook.active
+            worksheet.title = config.SHEET_LEARNING_ASSESSMENTS
+            worksheet.append(list(rounded.columns))
+            worksheet.append(list(rounded.iloc[0]))
+            generate_gradebook.format_excel_sheet(worksheet, config.SHEET_LEARNING_ASSESSMENTS)
+
+        self.assertEqual(rounded.loc[0, "la1"], 8.1235)
+        self.assertEqual(rounded.loc[0, "la1_revised"], 8.9877)
+        self.assertEqual(rounded.loc[0, "la2"], 7.5556)
+        self.assertEqual(rounded.loc[0, "final"], 9.3333)
+        self.assertEqual(rounded.loc[0, "la1_max"], 10.123456789)
+
+        header_map = {
+            cell.value: index + 1
+            for index, cell in enumerate(worksheet[1])
+        }
+        self.assertEqual(worksheet.cell(row=2, column=header_map["la1"]).number_format, "0.000")
+        self.assertEqual(worksheet.cell(row=2, column=header_map["la1_revised"]).number_format, "0.000")
+        self.assertEqual(worksheet.cell(row=2, column=header_map["final"]).number_format, "0.000")
+        self.assertNotEqual(worksheet.cell(row=2, column=header_map["la1_max"]).number_format, "0.000")
+
     def test_exam_replacement_uses_revised_la_distributions(self):
         roster = pd.DataFrame({
             "Student": ["Ada", "Ben", "Cy"],

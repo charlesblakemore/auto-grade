@@ -41,6 +41,7 @@ def _category_score_columns(columns):
 
 def round_scores(df, extra_score_cols=None):
     df = df.copy()
+    decimals = getattr(config, 'OUTPUT_SCORE_DECIMAL_PLACES', 4) + 1
 
     # Round only score-like columns for workbook readability; raw source/ID
     # columns stay untouched unless the caller marks additional normalized
@@ -57,8 +58,13 @@ def round_scores(df, extra_score_cols=None):
 
     for c in dict.fromkeys(score_cols):
         if c in df.columns:
-            df[c] = df[c].round(4)
+            df[c] = df[c].round(decimals)
     return df
+
+
+def _decimal_number_format():
+    decimals = getattr(config, 'OUTPUT_SCORE_DECIMAL_PLACES', 4)
+    return '0' if decimals == 0 else '0.' + ('0' * decimals)
 
 
 def create_summary_sheet(roster_df, overall_df):
@@ -163,6 +169,7 @@ def format_excel_sheet(ws, title):
                 'attendance', 'rq', 'revision_benefit',
             ])
             z_cols = set(['zscore'])
+            number_format = _decimal_number_format()
 
             header_names = [cell.value for cell in ws[1]]
             for idx, name in enumerate(header_names, start=1):
@@ -184,9 +191,9 @@ def format_excel_sheet(ws, title):
                         for cell in row:
                             try:
 
-                                # Only set format for numeric cells; show raw numbers with 3 decimals
+                                # Only set format for numeric cells.
                                 if isinstance(cell.value, (int, float)):
-                                    cell.number_format = '0.000'
+                                    cell.number_format = number_format
                             except Exception:
                                 pass
                 elif name in z_cols:
@@ -194,7 +201,7 @@ def format_excel_sheet(ws, title):
                         for cell in row:
                             try:
                                 if isinstance(cell.value, (int, float)):
-                                    cell.number_format = '0.000'
+                                    cell.number_format = number_format
                             except Exception:
                                 pass
 
@@ -235,7 +242,7 @@ def format_excel_sheet(ws, title):
                 for row in ws.iter_rows(min_row=2, min_col=col_idx, max_col=col_idx, max_row=ws.max_row):
                     for cell in row:
                         if isinstance(cell.value, (int, float)):
-                            cell.number_format = '0.0000'
+                            cell.number_format = _decimal_number_format()
 
             la_col_idx = header_to_index.get('la')
             if la_col_idx is not None:

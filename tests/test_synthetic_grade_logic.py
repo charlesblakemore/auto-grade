@@ -385,6 +385,43 @@ class SyntheticGradeLogicTests(unittest.TestCase):
 
         self.assertAlmostEqual(float(la_data["la_1"].loc[0, config.GRADESCOPE_TOTAL_COL]), 8.0)
 
+    def test_manual_missing_la_score_populates_revised_score(self):
+        roster = pd.DataFrame({
+            "Student": ["Ada"],
+            "SIS User ID": ["001"],
+            "SIS Login ID": ["ada"],
+        })
+        la_data = {
+            "la_1": pd.DataFrame({
+                config.GRADESCOPE_SID_COL: ["001"],
+                config.GRADESCOPE_TOTAL_COL: [0.0],
+                config.GRADESCOPE_MAX_COL: [10.0],
+                "Problem 1 (10 pts)": [0.0],
+            }),
+            "la_1_reflection": pd.DataFrame({
+                config.GRADESCOPE_SID_COL: ["001"],
+                "Problem 1 (10 pts)": [0.0],
+            }),
+            "la_1_problems": [("1", 10.0)],
+            "la_2": gradescope_df(["001"], [9.0], [10.0]),
+            "final": gradescope_df(["001"], [8.0], [10.0]),
+        }
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            missing_file = os.path.join(tmpdir, "missing_scores.xlsx")
+            with ConfigPatch(MISSING_SCORES_FILE=missing_file, DEBUG_LEVEL=0, N_LEARNING_ASSESSMENTS=2):
+                exams, psets = load_data.manage_missing_scores(la_data, {}, roster)
+                exams.loc[0, "LA1"] = 0.8
+                with pd.ExcelWriter(missing_file, engine="openpyxl") as writer:
+                    exams.to_excel(writer, sheet_name=config.MISSING_EXAMS_SHEET, index=False)
+                    psets.to_excel(writer, sheet_name=config.MISSING_PSETS_SHEET, index=False)
+
+                load_data.manage_missing_scores(la_data, {}, roster)
+                processed = process_grades.process_all_las(roster, la_data)
+
+        self.assertAlmostEqual(processed.loc[0, "la1"], 8.0)
+        self.assertAlmostEqual(processed.loc[0, "la1_revised"], 8.0)
+
     def test_manage_missing_scores_autosizes_workbook_columns(self):
         roster = pd.DataFrame({
             "Student": ["Alexandria Very Long Synthetic Student Name"],
@@ -460,7 +497,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
         ]
         expected = la1_scores.mean() + la1_scores.std(ddof=1) * pd.Series(ada_future_z).mean()
 
-        self.assertAlmostEqual(replacement, expected)
+        self.assertAlmostEqual(replacement, round(expected, 4))
 
     def test_category_scores_rounds_and_sizes_exam_columns(self):
         df = pd.DataFrame({
@@ -474,22 +511,23 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             "final_revised": [0.666666],
         })
 
-        rounded = generate_gradebook.round_scores(
-            df,
-            extra_score_cols=generate_gradebook._category_score_columns(df.columns),
-        )
+        with ConfigPatch(OUTPUT_SCORE_DECIMAL_PLACES=3):
+            rounded = generate_gradebook.round_scores(
+                df,
+                extra_score_cols=generate_gradebook._category_score_columns(df.columns),
+            )
 
-        self.assertEqual(rounded.loc[0, "la1"], 0.1235)
-        self.assertEqual(rounded.loc[0, "la2"], 0.9877)
-        self.assertEqual(rounded.loc[0, "final"], 0.5556)
+            self.assertEqual(rounded.loc[0, "la1"], 0.1235)
+            self.assertEqual(rounded.loc[0, "la2"], 0.9877)
+            self.assertEqual(rounded.loc[0, "final"], 0.5556)
 
-        workbook = openpyxl.Workbook()
-        worksheet = workbook.active
-        worksheet.title = config.SHEET_CATEGORY_SCORES
-        worksheet.append(list(rounded.columns))
-        worksheet.append(list(rounded.iloc[0]))
+            workbook = openpyxl.Workbook()
+            worksheet = workbook.active
+            worksheet.title = config.SHEET_CATEGORY_SCORES
+            worksheet.append(list(rounded.columns))
+            worksheet.append(list(rounded.iloc[0]))
 
-        generate_gradebook.format_excel_sheet(worksheet, config.SHEET_CATEGORY_SCORES)
+            generate_gradebook.format_excel_sheet(worksheet, config.SHEET_CATEGORY_SCORES)
 
         header_map = {
             cell.value: index + 1
@@ -507,8 +545,31 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             )
             self.assertEqual(
                 worksheet.cell(row=2, column=col_idx).number_format,
-                "0.0000",
+                "0.000",
             )
+
+    def test_round_scores_uses_configured_output_precision(self):
+        df = pd.DataFrame({
+            "Student": ["Ada"],
+            "SIS User ID": ["001"],
+            "overall": [0.123456],
+            "overall_revised": [0.987654],
+            "zscore": [1.23456],
+        })
+
+        with ConfigPatch(OUTPUT_SCORE_DECIMAL_PLACES=2):
+            rounded = generate_gradebook.round_scores(df)
+
+            workbook = openpyxl.Workbook()
+            worksheet = workbook.active
+            worksheet.title = config.SHEET_SUMMARY
+            worksheet.append(list(rounded.columns))
+            worksheet.append(list(rounded.iloc[0]))
+            generate_gradebook.format_excel_sheet(worksheet, config.SHEET_SUMMARY)
+
+        self.assertEqual(rounded.loc[0, "overall"], 0.123)
+        self.assertEqual(rounded.loc[0, "overall_revised"], 0.988)
+        self.assertEqual(worksheet.cell(row=2, column=3).number_format, "0.00")
 
     def test_exam_replacement_uses_revised_la_distributions(self):
         roster = pd.DataFrame({
@@ -572,7 +633,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
         ]
         expected = revised_la1_scores.mean() + revised_la1_scores.std(ddof=1) * pd.Series(ada_future_z).mean()
 
-        self.assertAlmostEqual(replacement, expected)
+        self.assertAlmostEqual(replacement, round(expected, 4))
 
     def test_exam_replacement_uses_problem_column_points_when_max_points_missing(self):
         roster = pd.DataFrame({
@@ -692,7 +753,7 @@ class SyntheticGradeLogicTests(unittest.TestCase):
         expected = min(la2_scores.mean() + la2_scores.std(ddof=1) * final_zscore, 1.0)
 
         self.assertIsNone(displayed_final)
-        self.assertAlmostEqual(replacement, expected)
+        self.assertAlmostEqual(replacement, round(expected, 4))
 
     def test_replacement_score_uses_numeric_sid_fallback_for_future_scores(self):
         scores_by_key = {
@@ -796,6 +857,37 @@ class SyntheticGradeLogicTests(unittest.TestCase):
                 load_data.manage_missing_scores(la_data, {}, roster)
 
         self.assertAlmostEqual(float(la_data["la_1"].loc[0, config.GRADESCOPE_TOTAL_COL]), 0.0)
+
+    def test_automatic_attendance_uses_abbreviated_activity_columns(self):
+        roster = pd.DataFrame({
+            "Student": ["Ada", "Ben"],
+            "SIS User ID": ["001", "002"],
+            "SIS Login ID": ["ada", "ben"],
+        })
+        gradescope_main = pd.DataFrame({
+            config.GRADESCOPE_SID_COL: ["1", "2"],
+            "Activity Sheet 1 - Submission Time": ["2026-01-01 10:00", "2026-01-01 10:00"],
+            "Activity Sheet 2 - Submission Time": ["", "2026-01-08 10:00"],
+        })
+        original_loader = load_data.load_gradescope_main_export
+        load_data.load_gradescope_main_export = lambda: gradescope_main
+
+        try:
+            with ConfigPatch(
+                ATTENDANCE_ACTIVITY_SHEET_COUNT=2,
+                ATTENDANCE_ALLOWED_NON_GROUP_OR_BLANK=0,
+                DEBUG_LEVEL=0,
+            ):
+                attendance = load_data.build_gradescope_activity_attendance(roster)
+        finally:
+            load_data.load_gradescope_main_export = original_loader
+
+        self.assertIn("as1", attendance.columns)
+        self.assertIn("as2", attendance.columns)
+        self.assertNotIn("Activity Sheet 1", attendance.columns)
+        self.assertEqual(attendance.loc[0, "as1"], 2)
+        self.assertEqual(attendance.loc[0, "as2"], 0)
+        self.assertAlmostEqual(attendance.loc[0, "attendance"], 0.5)
 
     def test_manual_missing_score_rejects_raw_points(self):
         source = gradescope_df(["001"], [0.0], [10.0])

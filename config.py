@@ -202,6 +202,10 @@ CANVAS_TEST_STUDENT_NAME = 'Student, Test'  # Row to exclude from the roster
 # ============================================================================
 OUTPUT_FILENAME = f"{COURSE_PREFIX}_gradebook.xlsx"
 
+# Number of decimal places displayed for normalized scores in the main
+# gradebook workbook. Stored numeric values are rounded to one extra place.
+OUTPUT_SCORE_DECIMAL_PLACES = 4
+
 # Debug verbosity level:
 # 0 = no debug output (default)
 # 1 = light debug: file loads, missing files, warnings

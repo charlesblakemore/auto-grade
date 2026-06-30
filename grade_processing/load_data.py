@@ -123,6 +123,7 @@ def build_gradescope_activity_attendance(roster_df=None):
     for i in range(1, n_activity_sheets + 1):
         activity_label = pattern.format(i=i)
         submission_col = f"{activity_label}{suffix}"
+        activity_output_col = f"as{i}"
 
         if submission_col not in gradescope_df.columns:
             if config.DEBUG_LEVEL >= 1:
@@ -137,11 +138,11 @@ def build_gradescope_activity_attendance(roster_df=None):
         is_group_submission = submission_times.duplicated(keep=False) & (~is_empty)
         is_individual_submission = (~submission_times.duplicated(keep=False)) & (~is_empty)
 
-        source[activity_label] = (
+        source[activity_output_col] = (
             np.where(is_group_submission, 2, 0) +
             np.where(is_individual_submission, 1, 0)
         )
-        activity_cols.append(activity_label)
+        activity_cols.append(activity_output_col)
 
     allowed = getattr(config, 'ATTENDANCE_ALLOWED_NON_GROUP_OR_BLANK', 3)
     source['Non-Group/Blank Count'] = 0
@@ -1161,7 +1162,7 @@ def _manual_score_to_raw(value, max_points):
 
 
 def _upsert_manual_assignment_score(
-        source_df, sid_for_row, sid_for_match, value
+        source_df, sid_for_row, sid_for_match, value, marker_col=None
     ):
     """Apply one manual score to a Gradescope-like assignment table."""
     value = _coerce_manual_score(value)
@@ -1176,6 +1177,8 @@ def _upsert_manual_assignment_score(
         ])
     if config.GRADESCOPE_MAX_COL not in source_df.columns:
         source_df[config.GRADESCOPE_MAX_COL] = pd.NA
+    if marker_col is not None and marker_col not in source_df.columns:
+        source_df[marker_col] = False
 
     if config.GRADESCOPE_SID_COL in source_df.columns:
         mask = sid_match_mask(source_df, sid_for_match, config.GRADESCOPE_SID_COL)
@@ -1186,6 +1189,8 @@ def _upsert_manual_assignment_score(
     if matches:
         student_max = source_df.loc[matches[0], config.GRADESCOPE_MAX_COL]
         source_df.at[matches[0], config.GRADESCOPE_TOTAL_COL] = _manual_score_to_raw(value, student_max)
+        if marker_col is not None:
+            source_df.at[matches[0], marker_col] = True
         return source_df
 
     assignment_max = _first_assignment_max(source_df)
@@ -1196,6 +1201,8 @@ def _upsert_manual_assignment_score(
             new_row[config.GRADESCOPE_MAX_COL] = 1.0
     else:
         new_row[config.GRADESCOPE_MAX_COL] = assignment_max
+    if marker_col is not None:
+        new_row[marker_col] = True
     return pd.concat([source_df, pd.DataFrame([new_row])], ignore_index=True)
 
 
@@ -1208,6 +1215,8 @@ def _manual_row_sids(row):
 
 
 def _apply_manual_exam_entries(filtered_exams, la_data):
+    from grade_processing import process_grades
+
     for _, row in filtered_exams.iterrows():
         sid, sid_norm = _manual_row_sids(row)
 
@@ -1218,6 +1227,7 @@ def _apply_manual_exam_entries(filtered_exams, la_data):
                 sid,
                 sid_norm,
                 row.get(f'LA{i}'),
+                marker_col=process_grades.MANUAL_MISSING_SCORE_COL,
             )
             if updated is not None:
                 la_data[key] = updated
@@ -1265,6 +1275,25 @@ def _apply_missing_scores_column_widths(ws):
                 pass
 
         ws.column_dimensions[column_letter].width = min(max_length + 2, max_column_width)
+
+
+def _round_missing_scores_output(df, columns, decimals=4, stat_rows_only=False):
+    """Round calculated missing-score workbook values before writing."""
+    df = df.copy()
+    if stat_rows_only:
+        row_mask = df['SIS User ID'].isin(['class_mean', 'class_std'])
+    else:
+        row_mask = pd.Series(True, index=df.index)
+
+    for col in columns:
+        if col not in df.columns:
+            continue
+        df.loc[row_mask, col] = df.loc[row_mask, col].apply(
+            lambda value: round(float(value), decimals)
+            if pd.notna(value) and isinstance(value, (int, float, np.integer, np.floating))
+            else value
+        )
+    return df
 
 
 def manage_missing_scores(la_data, pset_data, roster_df):
@@ -1327,6 +1356,14 @@ def manage_missing_scores(la_data, pset_data, roster_df):
         source_missing_exact,
         source_missing_numeric,
     )
+    exam_stat_cols = []
+    exam_replacement_cols = []
+    for i in range(1, config.N_LEARNING_ASSESSMENTS + 1):
+        exam_stat_cols.append(f'LA{i}')
+        exam_replacement_cols.append(f'LA{i} Replacement')
+    exam_stat_cols.append('Final')
+    exams_output = _round_missing_scores_output(exams_output, exam_replacement_cols)
+    exams_output = _round_missing_scores_output(exams_output, exam_stat_cols, stat_rows_only=True)
 
     # Write filtered back to the Excel file (preserving only students with missing exams/psets)
     try:

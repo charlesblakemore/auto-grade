@@ -11,6 +11,16 @@ import config
 from grade_processing.problem_columns import problem_score_column, problem_score_columns
 from grade_processing.sid_utils import normalize_sid, sid_match_mask, sid_numeric_key, unique_index_map
 
+MANUAL_MISSING_SCORE_COL = "__manual_missing_score__"
+
+
+def _has_manual_missing_score(student_row):
+    if MANUAL_MISSING_SCORE_COL not in student_row.columns:
+        return False
+    value = student_row[MANUAL_MISSING_SCORE_COL].values[0]
+    return bool(value) if pd.notna(value) else False
+
+
 def prorate_score(score, category):
     """Apply a configured pro-rate threshold to one normalized category score."""
     threshold = config.PRORATE_THRESHOLDS.get(category)
@@ -160,6 +170,9 @@ def calculate_la_revised_score(
 
     original_score = student_row[config.GRADESCOPE_TOTAL_COL].values[0]
     max_points = student_row[config.GRADESCOPE_MAX_COL].values[0]
+
+    if _has_manual_missing_score(student_row):
+        return {'original': original_score, 'revised': original_score, 'max': max_points}
 
     # If no reflection data, revised = original
     if reflection_df is None or reflection_df.empty:

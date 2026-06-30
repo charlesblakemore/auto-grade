@@ -123,6 +123,7 @@ Edit this file before running anything. Key settings:
 | `PRORATE_THRESHOLDS`        | Per-category pro-rate threshold (PSets/sub-skills/attendance/RQs only, not LAs)                                               |
 | `Z_SCORE_THRESHOLD`         | Scores below this fraction are excluded from z-score statistics (for withdraws etc)                                                               |
 | `GRADE_CUTOFFS`             | Final numerical thresholds for letter grades or S/NC cutoff                                                               |
+| `OUTPUT_SCORE_DECIMAL_PLACES` | Number of decimal places displayed for normalized scores in the main gradebook workbook; stored numeric values are rounded to one extra place |
 | `DEBUG_LEVEL`               | Debug verbosity. Level 2 prints aggregate diagnostics only; it does not print student score samples |
 
 
@@ -166,6 +167,7 @@ These defaults are intentionally generic starting points. Edit `config.py` for t
 | `RQ_ENABLED` | `False` |
 | `N_READING_QUIZZES` | `30` |
 | `GRADE_ROUNDING_MARGIN` | `0.01` |
+| `OUTPUT_SCORE_DECIMAL_PLACES` | `4` |
 | `Z_SCORE_THRESHOLD` | `0.50` |
 
 ---
@@ -233,7 +235,7 @@ With automatic attendance enabled, `load_attendance()` calculates attendance dir
 
 `ATTENDANCE_ACTIVITY_SHEET_COUNT` is an upper bound on activity-sheet numbers to search for. Missing activity-sheet columns are skipped, so the attendance denominator is based on detected activity sheets rather than the configured upper bound.
 
-To write a review workbook with one column per detected activity sheet plus the final normalized `attendance` column:
+To write a review workbook with one abbreviated column per detected activity sheet (`as1`, `as2`, ..., `asN`) plus the final normalized `attendance` column:
 
 ```bash
 python update_attendance.py update
@@ -299,13 +301,13 @@ Produces `<COURSE_PREFIX>_gradebook.xlsx` with the following sheets:
 | **Canvas Roster**        | Raw roster reference                                                                                        |
 | **Upload**               | Two-column upload sheet with headers `Student ID` and `Grade` (uses rounded-up letter grade by default) |
 
-All score values are normalized to [0, 1] and rounded to 4 decimal places.
+All score values are normalized to [0, 1]. Main gradebook score columns are displayed with `OUTPUT_SCORE_DECIMAL_PLACES` decimal places, while the stored numeric values are rounded to one extra decimal place.
 
 ### Missing scores workbook
 
 When `generate_gradebook.py` runs it also creates/updates a workbook named `<COURSE_PREFIX>_missing_scores.xlsx` (path configured in `config.MISSING_SCORES_FILE`). This workbook contains two sheets:
 
-- `Missing Exams`: lists students who have a 0 or missing score on any Learning Assessment or the final. Columns: `SIS User ID`, `Student`, `LA1`, `LA1 Replacement`, `LA2`, `LA2 Replacement`, ..., `LA{N}`, `LA{N} Replacement`, `Final` where `N` is `N_LEARNING_ASSESSMENTS`. The first two rows after the header show `class_mean` and `class_std` values for each exam, calculated from nonzero normalized revised LA scores where revision data is available; the final uses its raw normalized score because it has no revisions. The generator normalizes each exam as total score divided by max points, inferring max points from Gradescope problem-column point totals if needed. Replacement columns are static, review-only suggestions for missing midterm LAs: each suggestion uses the target LA class mean plus target LA class standard deviation times the student's average z-score on later revised LAs and the final. For the last midterm LA, that average contains only the final z-score. Suggestions are capped to the valid normalized range from 0 to 1. If you want to apply a suggested value, copy it into the corresponding `LA#` column; the replacement suggestion remains visible on the next run for auditability. Only normalized numeric scores entered in the `LA#` or `Final` columns are preserved and incorporated into grade calculations on the next run.
+- `Missing Exams`: lists students who have a 0 or missing score on any Learning Assessment or the final. Columns: `SIS User ID`, `Student`, `LA1`, `LA1 Replacement`, `LA2`, `LA2 Replacement`, ..., `LA{N}`, `LA{N} Replacement`, `Final` where `N` is `N_LEARNING_ASSESSMENTS`. The first two rows after the header show `class_mean` and `class_std` values for each exam, calculated from nonzero normalized revised LA scores where revision data is available; the final uses its raw normalized score because it has no revisions. The generator normalizes each exam as total score divided by max points, inferring max points from Gradescope problem-column point totals if needed. Replacement columns are static, review-only suggestions for missing midterm LAs: each suggestion uses the target LA class mean plus target LA class standard deviation times the student's average z-score on later revised LAs and the final. For the last midterm LA, that average contains only the final z-score. Suggestions are capped to the valid normalized range from 0 to 1 and written to four decimal places. If you want to apply a suggested value, copy it into the corresponding `LA#` column; the replacement suggestion remains visible on the next run for auditability. Only normalized numeric scores entered in the `LA#` or `Final` columns are preserved and incorporated into grade calculations on the next run; copied midterm LA values populate both the raw and revised LA scores used for grade calculations.
 - `Missing Problem Sets`: lists students who have a 0 or missing score on any loaded Problem Set. Columns: `SIS User ID`, `Student`, `PS1`, `PS2`, ..., `PS{N}` where `N` is the `N_PROBLEM_SETS` search upper bound. If an entire problem-set export is absent, that assignment is skipped rather than listed as missing for every student. Manual normalized numeric entries are preserved and applied to the corresponding problem-set totals for grade calculation.
 
 Populate these sheets with oral/alternate exam scores or corrected PS totals as normalized values from 0 to 1, then re-run `generate_gradebook.py` to incorporate manual scores into the gradebook.

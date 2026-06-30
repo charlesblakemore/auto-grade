@@ -38,6 +38,7 @@ def validate_config(config_module=config):
     _check_nonnegative_int("N_PSET_SUBSKILLS", config_module.N_PSET_SUBSKILLS)
     _check_nonnegative_int("ATTENDANCE_ACTIVITY_SHEET_COUNT", config_module.ATTENDANCE_ACTIVITY_SHEET_COUNT)
     _check_nonnegative_int("ATTENDANCE_ALLOWED_NON_GROUP_OR_BLANK", config_module.ATTENDANCE_ALLOWED_NON_GROUP_OR_BLANK)
+    _check_nonnegative_int("OUTPUT_SCORE_DECIMAL_PLACES", config_module.OUTPUT_SCORE_DECIMAL_PLACES)
 
     _check_fraction("PSET_POINTS_BACK_FRACTION", config_module.PSET_POINTS_BACK_FRACTION)
     _check_fraction("PSET_SUBSKILLS_WEIGHT_FRACTION", config_module.PSET_SUBSKILLS_WEIGHT_FRACTION)

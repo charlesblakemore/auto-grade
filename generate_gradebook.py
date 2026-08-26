@@ -30,7 +30,6 @@ def _category_score_columns(columns):
     normalized_score_cols = {
         'pset', 'pset_revised', 'pset_subskills',
         'attendance', 'rq',
-        'la', 'la_revised',
         'final',
     }
     return [
@@ -251,15 +250,14 @@ def format_excel_sheet(ws, title):
                         if isinstance(cell.value, (int, float)):
                             cell.number_format = _decimal_number_format()
 
-            la_col_idx = header_to_index.get('la')
-            if la_col_idx is not None:
-                la_width = max(ws.column_dimensions[get_column_letter(la_col_idx)].width or 0, 8)
-                for name in header_names:
-                    if name == 'final' or (
-                        _is_numbered_la_score_column(name)
-                        and not str(name).endswith('_revised')
-                    ):
-                        ws.column_dimensions[get_column_letter(header_to_index[name])].width = la_width
+            for name in header_names:
+                if name == 'final' or (
+                    _is_numbered_la_score_column(name)
+                    and not str(name).endswith('_revised')
+                ):
+                    col_letter = get_column_letter(header_to_index[name])
+                    current_width = ws.column_dimensions[col_letter].width or 0
+                    ws.column_dimensions[col_letter].width = max(current_width, 8)
         except Exception:
             pass
 

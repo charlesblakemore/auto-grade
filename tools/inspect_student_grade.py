@@ -176,14 +176,14 @@ def inspect_single_student(student_sid):
         else:
             print(f"  Score: 0/0")
 
-    if 'la' in student_categories.columns:
-        la_score_orig = student_categories['la'].values[0]
-        la_score_rev = student_categories['la_revised'].values[0] if 'la_revised' in student_categories.columns else 0.0
-        print(f"\nLA Category Score:")
+    if not student_overall.empty and 'la' in student_overall.columns:
+        la_score_orig = student_overall['la'].values[0]
+        la_score_rev = student_overall['la_revised'].values[0] if 'la_revised' in student_overall.columns else 0.0
+        print(f"\nLA Summary Aggregate:")
         print(f"  Original: {la_score_orig*100:.2f}%")
         print(f"  Revised:  {la_score_rev*100:.2f}%")
     else:
-        print("\nLA Category Score: not available")
+        print("\nLA Summary Aggregate: not available")
     print()
 
     # Display attendance
@@ -233,12 +233,12 @@ def inspect_single_student(student_sid):
         la_i_score = student_categories[col].values[0] if col in student_categories.columns else 0.0
         label = f"LA{i} (Midterm {i}):"
         print(f"{label:{label_w}} {la_i_score*100:6.2f}% × {w:.2f} = {la_i_score*w*100:6.2f}%")
-    if 'final_revised' in student_categories.columns:
+    if 'final' in student_categories.columns and not student_categories.empty:
         w_final = config.WEIGHTS.get('final', 0.0)
-        final_sc = student_categories['final_revised'].values[0]
+        final_sc = student_categories['final'].values[0]
         print(f"{'Final:':{label_w}} {final_sc*100:6.2f}% × {w_final:.2f} = {final_sc*w_final*100:6.2f}%")
     la_total_weight = sum(config.WEIGHTS.get(f'la_{i}', 0.0) for i in range(1, config.N_LEARNING_ASSESSMENTS + 1)) + config.WEIGHTS.get('final', 0.0)
-    la_score_val = student_categories['la_revised'].values[0] if 'la_revised' in student_categories.columns else 0.0
+    la_score_val = student_overall['la_revised'].values[0] if not student_overall.empty and 'la_revised' in student_overall.columns else 0.0
     attendance_score_val = student_categories['attendance'].values[0] if 'attendance' in student_categories.columns else 0.0
     rq_score_val = student_categories['rq'].values[0] if 'rq' in student_categories.columns else 0.0
     print(f"{'LA Total Weight:':{label_w}} {la_total_weight:.2f}")

@@ -430,11 +430,11 @@ def calculate_category_scores(
     ):
     """
 
-    Calculate aggregate scores for each category.
+    Calculate normalized category and individual assessment scores.
     Accepts optional extra credit DataFrames for problem sets and LAs.
 
     Returns:
-    - DataFrame with original and revised category scores
+    - DataFrame with original and revised category/assessment scores
     """
 
     results = pd.DataFrame()
@@ -527,20 +527,10 @@ def calculate_category_scores(
                     max_col = f'la{i}_max'
                     la_df[rev_col] = (la_df[rev_col].fillna(0) + ec_per_la).clip(upper=la_df[max_col].fillna(0))
 
-    la_total_weight = sum(
-        config.WEIGHTS.get(f'la_{i}', 0.0) for i in range(1, config.N_LEARNING_ASSESSMENTS + 1)
-    ) + config.WEIGHTS.get('final', 0.0)
-
-    # Keep an LA display aggregate separate from the final overall calculation:
-    # overall grades use each LA/final component with its own configured weight.
-    la_contrib_original = pd.Series(0.0, index=results.index)
-    la_contrib_revised = pd.Series(0.0, index=results.index)
-
     for i in range(1, config.N_LEARNING_ASSESSMENTS + 1):
         orig_col = f'la{i}'
         rev_col = f'la{i}_revised'
         max_col = f'la{i}_max'
-        weight = config.WEIGHTS.get(f'la_{i}', 0.0)
         if orig_col not in la_df.columns:
             results[f'la{i}'] = 0.0
             results[f'la{i}_revised'] = 0.0
@@ -549,25 +539,12 @@ def calculate_category_scores(
         norm_rev = (la_df[rev_col] / la_df[max_col].replace(0, float('nan'))).fillna(0)
         results[f'la{i}'] = norm_orig.values
         results[f'la{i}_revised'] = norm_rev.values
-        la_contrib_original += norm_orig.values * weight
-        la_contrib_revised += norm_rev.values * weight
 
     if 'final' in la_df.columns:
-        weight = config.WEIGHTS.get('final', 0.0)
         norm_orig = (la_df['final'] / la_df['final_max'].replace(0, float('nan'))).fillna(0)
         results['final'] = norm_orig.values
-        la_contrib_original += norm_orig.values * weight
-        la_contrib_revised += norm_orig.values * weight
     else:
         results['final'] = 0.0
-
-    # Weighted average [0,1] across all LAs — for display only
-    if la_total_weight > 0:
-        results['la'] = (la_contrib_original / la_total_weight).values
-        results['la_revised'] = (la_contrib_revised / la_total_weight).values
-    else:
-        results['la'] = 0.0
-        results['la_revised'] = 0.0
 
     # ATTENDANCE
     # Map attendance SIDs to roster SIDs (handle sources that dropped leading zeros)
@@ -632,6 +609,19 @@ def calculate_overall_grade(category_scores_df):
     if w_final > 0 and 'final' in results.columns:
         la_contrib_original += results['final'] * w_final
         la_contrib_revised += results['final'] * w_final
+
+    # Summary-only weighted LA display aggregates. The Category Scores output
+    # retains the individual mid-quarter LAs and final instead of these totals.
+    la_total_weight = sum(
+        config.WEIGHTS.get(f'la_{i}', 0.0)
+        for i in range(1, config.N_LEARNING_ASSESSMENTS + 1)
+    ) + w_final
+    if la_total_weight > 0:
+        results['la'] = la_contrib_original / la_total_weight
+        results['la_revised'] = la_contrib_revised / la_total_weight
+    else:
+        results['la'] = 0.0
+        results['la_revised'] = 0.0
 
     weight_sum = sum(config.WEIGHTS.values())
     if weight_sum <= 0:

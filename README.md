@@ -101,45 +101,45 @@ pip install -r requirements.txt
 
 Edit this file before running anything. Key settings:
 
-| Setting                       | Description                                                                                                                   |
-| --- | --- |
-| `COURSE_PREFIX`             | Prepended to all generated output files. Default: `course_year_quarter`                                                       |
-| `WEIGHTS`                   | Per-category grade weights. Values are normalized by their sum, so they don't need to sum to 1.0 |
-| `ATTENDANCE_FILE`           | File for tracking attendance. Initial execution of the `update_attendance.py` script will create this file, after which the user may edit for manual attendance tracking |
-| `GRADESCOPE_MAIN_FILE`      | Main Gradescope export filename used for automatic activity-sheet attendance. Default placeholder: `Course_Term_YYYY_grades.csv` |
+| Setting                           | Description                                                                                           |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `COURSE_PREFIX`                   | Prepended to all generated output files. Default: `course_year_quarter`                               |
+| `WEIGHTS`                         | Per-category grade weights. Values are normalized by their sum, so they don't need to sum to 1.0      |
+| `ATTENDANCE_FILE`                 | File for tracking attendance. Initial execution of the `update_attendance.py` script will create this file, after which the user may edit for manual attendance tracking |
+| `GRADESCOPE_MAIN_FILE`            | Main Gradescope export filename used for automatic activity-sheet attendance. Default placeholder: `Course_Term_YYYY_grades.csv` |
 | `ATTENDANCE_AUTO_FROM_GRADESCOPE` | If `False`, use the manual attendance workbook. If `True`, calculate attendance from activity-sheet submission times in the main Gradescope export |
-| `ATTENDANCE_ACTIVITY_SHEET_COUNT` | Upper bound on activity-sheet numbers to search for when automatic attendance is enabled                                  |
-| `N_PROBLEM_SETS`            | Upper bound on problem set numbers to search for, excluding PS0                                                               |
-| `PSET_POINTS_BACK_FRACTION` | Fraction of lost PS points recoverable via revisions                                                                          |
-| `PSET_DROP_LOWEST`          | If `True`, drop each student's lowest-scoring problem set                                                                   |
-| `PSET_SUBSKILLS_ENABLED`    | Set `True` if this course uses Canvas-tracked problem set sub-skills assignments                                             |
-| `N_PSET_SUBSKILLS`          | Upper bound on problem set sub-skills assignment numbers to search for                                                       |
-| `PSET_SUBSKILLS_WEIGHT_FRACTION` | Fraction of the configured `problem_sets` weight assigned to problem set sub-skills when enabled                         |
-| `N_LEARNING_ASSESSMENTS`    | Number of midterm LAs (not including the final)                                                                               |
-| `LA_POINTS_BACK_FRACTIONS`  | Per-LA revision fraction dict (final has no revisions)                                                                        |
-| `REFLECTION_MAX_SCORE`      | Maximum score on each per-problem reflection/revision rubric used to scale points recovered                                  |
-| `RQ_ENABLED`                | Set `True` if this course uses Canvas-tracked reading quizzes                                                               |
-| `N_READING_QUIZZES`         | Upper bound on reading quiz assignment numbers to search for                                                                 |
-| `PRORATE_THRESHOLDS`        | Per-category pro-rate threshold (PSets/sub-skills/attendance/RQs only, not LAs)                                               |
-| `Z_SCORE_THRESHOLD`         | Scores below this fraction are excluded from z-score statistics (for withdraws etc)                                                               |
-| `GRADE_CUTOFFS`             | Final numerical thresholds for letter grades or S/NC cutoff                                                               |
-| `OUTPUT_SCORE_DECIMAL_PLACES` | Maximum number of decimal places displayed for normalized scores in the main gradebook workbook; trailing zeros are hidden, and stored numeric values are rounded to one extra place |
-| `DEBUG_LEVEL`               | Debug verbosity. Level 2 prints aggregate diagnostics only; it does not print student score samples |
+| `ATTENDANCE_ACTIVITY_SHEET_COUNT` | Upper bound on activity-sheet numbers to search for when automatic attendance is enabled              |
+| `N_PROBLEM_SETS`                  | Upper bound on problem set numbers to search for, excluding PS0                                       |
+| `PSET_POINTS_BACK_FRACTION`       | Fraction of lost PS points recoverable via revisions                                                  |
+| `PSET_DROP_LOWEST`                | If `True`, drop each student's lowest-scoring problem set                                             |
+| `PSET_SUBSKILLS_ENABLED`          | Set `True` if this course uses Canvas-tracked problem set sub-skills assignments                      |
+| `N_PSET_SUBSKILLS`                | Upper bound on problem set sub-skills assignment numbers to search for                                |
+| `PSET_SUBSKILLS_WEIGHT_FRACTION`  | Fraction of the configured `problem_sets` weight assigned to problem set sub-skills when enabled      |
+| `N_LEARNING_ASSESSMENTS`          | Number of midterm LAs (not including the final)                                                       |
+| `LA_POINTS_BACK_FRACTIONS`        | Per-LA revision fraction dict (final has no revisions)                                                |
+| `REFLECTION_MAX_SCORE`            | Maximum score on each per-problem reflection/revision rubric used to scale points recovered           |
+| `RQ_ENABLED`                      | Set `True` if this course uses Canvas-tracked reading quizzes                                         |
+| `N_READING_QUIZZES`               | Upper bound on reading quiz assignment numbers to search for                                          |
+| `PRORATE_THRESHOLDS`              | Per-category pro-rate threshold (PSets/sub-skills/attendance/RQs only, not LAs)                       |
+| `Z_SCORE_THRESHOLD`               | Scores below this fraction are excluded from z-score statistics (for withdraws etc)                   |
+| `GRADE_CUTOFFS`                   | Final numerical thresholds for letter grades or S/NC cutoff                                           |
+| `OUTPUT_SCORE_DECIMAL_PLACES`     | Maximum number of decimal places displayed for normalized scores in the main gradebook workbook; trailing zeros are hidden, and stored numeric values are rounded to one extra place |
+| `DEBUG_LEVEL`                     | Debug verbosity. Level 2 prints aggregate diagnostics only; it does not print student score samples   |
 
 
 ### Grade Weights
 
 The defaults below come from config.py — edit config.py to change them. The code normalizes weights by their sum, so values do not need to sum to 1.0; set a category to 0 to exclude it.
 
-| Category         | Default weight |
-| ---------------- | -------------- |
-| Problem Sets     | 20%            |
-| LA 1 (Midterm 1) | 20%            |
-| LA 2 (Midterm 2) | 20%            |
-| Final            | 30%            |
-| Attendance       | 10%            |
-| Reading Quizzes  | 0% (disabled)  |
-| Problem Set Sub-skills | 0% (disabled) |
+| Category               | Default weight |
+| ---------------------- | -------------- |
+| Problem Sets           | 20%            |
+| LA 1 (Midterm 1)       | 20%            |
+| LA 2 (Midterm 2)       | 20%            |
+| Final                  | 30%            |
+| Attendance             | 10%            |
+| Reading Quizzes        | 0% (disabled)  |
+| Problem Set Sub-skills | 0% (disabled)  |
 
 When `PSET_SUBSKILLS_ENABLED = True`, the configured `problem_sets` weight is split by `PSET_SUBSKILLS_WEIGHT_FRACTION`. For example, if `problem_sets` is 30% and `PSET_SUBSKILLS_WEIGHT_FRACTION = 0.05`, regular problem sets receive 28.5% and problem set sub-skills receive 1.5%. The total configured weight remains 30%.
 
@@ -149,26 +149,26 @@ To add more midterm learning assessments, increase `N_LEARNING_ASSESSMENTS` and 
 
 These defaults are intentionally generic starting points. Edit `config.py` for the actual course calendar, assignment names, and grading policy before loading real exports.
 
-| Setting | Default |
-| --- | --- |
-| `COURSE_PREFIX` | `course_year_quarter` |
-| `GRADESCOPE_MAIN_FILE` | `Course_Term_YYYY_grades.csv` |
-| `N_PROBLEM_SETS` | `9` |
-| `PSET_POINTS_BACK_FRACTION` | `0.5` |
-| `PSET_NO_REVISION_THRESHOLD` | `3` |
-| `PSET_DROP_LOWEST` | `True` |
-| `PSET_SUBSKILLS_ENABLED` | `False` |
-| `PSET_SUBSKILLS_WEIGHT_FRACTION` | `0.05` |
-| `N_LEARNING_ASSESSMENTS` | `2` midterm LAs, plus a final |
-| `LA_POINTS_BACK_FRACTIONS` | `0.25` for LA1 and LA2 |
-| `REFLECTION_MAX_SCORE` | `5.0` |
-| `ATTENDANCE_AUTO_FROM_GRADESCOPE` | `False` |
-| `ATTENDANCE_ACTIVITY_SHEET_COUNT` | `30` |
-| `RQ_ENABLED` | `False` |
-| `N_READING_QUIZZES` | `30` |
-| `GRADE_ROUNDING_MARGIN` | `0.01` |
-| `OUTPUT_SCORE_DECIMAL_PLACES` | `4` |
-| `Z_SCORE_THRESHOLD` | `0.50` |
+| Setting                            | Default                        |
+| ---------------------------------- | ------------------------------ |
+| `COURSE_PREFIX`                    | `course_year_quarter`          |
+| `GRADESCOPE_MAIN_FILE`             | `Course_Term_YYYY_grades.csv`  |
+| `N_PROBLEM_SETS`                   | `9`                            |
+| `PSET_POINTS_BACK_FRACTION`        | `0.5`                          |
+| `PSET_NO_REVISION_THRESHOLD`       | `3`                            |
+| `PSET_DROP_LOWEST`                 | `True`                         |
+| `PSET_SUBSKILLS_ENABLED`           | `False`                        |
+| `PSET_SUBSKILLS_WEIGHT_FRACTION`   | `0.05`                         |
+| `N_LEARNING_ASSESSMENTS`           | `2` midterm LAs, plus a final  |
+| `LA_POINTS_BACK_FRACTIONS`         | `0.25` for LA1 and LA2         |
+| `REFLECTION_MAX_SCORE`             | `5.0`                          |
+| `ATTENDANCE_AUTO_FROM_GRADESCOPE`  | `False`                        |
+| `ATTENDANCE_ACTIVITY_SHEET_COUNT`  | `30`                           |
+| `RQ_ENABLED`                       | `False`                        |
+| `N_READING_QUIZZES`                | `30`                           |
+| `GRADE_ROUNDING_MARGIN`            | `0.01`                         |
+| `OUTPUT_SCORE_DECIMAL_PLACES`      | `4`                            |
+| `Z_SCORE_THRESHOLD`                | `0.50`                         |
 
 ---
 
@@ -185,14 +185,14 @@ These defaults are intentionally generic starting points. Edit `config.py` for t
 
 Place all Gradescope CSV exports in `gradescope/`. Expected filenames (configurable via patterns in `config.py`):
 
-| Assignment               | Filename                                                           |
-| ------------------------ | ------------------------------------------------------------------ |
-| Problem Set i            | `Problem_Set_{i}_scores.csv`                                     |
-| PS Reflection/Revision i | `Problem_Set_{i}_-_Reflections_and_Revisions_scores.csv`         |
-| Learning Assessment i    | `Learning_Assessment_{i}_scores.csv`                             |
-| LA Reflection/Revision i | `Learning_Assessment_{i}_-_Reflections_and_Revisions_scores.csv` |
-| Final Exam               | `Final_Learning_Assessment_scores.csv`                           |
-| Main grades export       | e.g. `Course_Term_YYYY_grades.csv`                                |
+| Assignment                | Filename                                                           |
+| ------------------------- | ------------------------------------------------------------------ |
+| Problem Set i             | `Problem_Set_{i}_scores.csv`                                       |
+| PS Reflection/Revision i  | `Problem_Set_{i}_-_Reflections_and_Revisions_scores.csv`           |
+| Learning Assessment i     | `Learning_Assessment_{i}_scores.csv`                               |
+| LA Reflection/Revision i  | `Learning_Assessment_{i}_-_Reflections_and_Revisions_scores.csv`   |
+| Final Exam                | `Final_Learning_Assessment_scores.csv`                             |
+| Main grades export        | e.g. `Course_Term_YYYY_grades.csv`                                 |
 
 The Canvas export is the roster reference used by the gradebook. The main Gradescope export is not the primary roster source; it is required when automatic activity-sheet attendance is enabled because it contains the activity submission-time columns used for attendance.
 
@@ -290,16 +290,16 @@ python validate_config.py
 
 Produces `<COURSE_PREFIX>_gradebook.xlsx` with the following sheets:
 
-| Sheet                          | Contents                                                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| **Summary**              | One row per student; all category and overall scores                                                        |
-| **Summary (Sorted)**     | Same columns as `Summary`, sorted by revised overall score descending                                       |
-| **Problem Sets**         | Per-assignment original/revised/max raw scores                                                              |
-| **Learning Assessments** | Per-LA scores including final                                                                               |
-| **Attendance**           | Attendance data reference                                                                                   |
-| **Category Scores**      | Intermediate normalized category scores                                                                     |
-| **Canvas Roster**        | Raw roster reference                                                                                        |
-| **Upload**               | Two-column upload sheet with headers `Student ID` and `Grade` (uses rounded-up letter grade by default) |
+| Sheet                          | Contents                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| **Summary**                    | One row per student; all category and overall scores                                                      |
+| **Summary (Sorted)**           | Same columns as `Summary`, sorted by revised overall score descending                                     |
+| **Problem Sets**               | Per-assignment original/revised/max raw scores                                                            |
+| **Learning Assessments**       | Per-LA scores including final                                                                             |
+| **Attendance**                 | Attendance data reference                                                                                 |
+| **Category Scores**            | Normalized category scores plus each numbered mid-quarter LA (original/revised) and the final             |
+| **Canvas Roster**              | Raw roster reference                                                                                      |
+| **Upload**                     | Two-column upload sheet with headers `Student ID` and `Grade` (uses rounded-up letter grade by default)   |
 
 All score values are normalized to [0, 1]. Main gradebook score columns are displayed with up to `OUTPUT_SCORE_DECIMAL_PLACES` decimal places, trailing zeros are hidden, and stored numeric values are rounded to one extra decimal place.
 
@@ -318,7 +318,9 @@ Populate these sheets with oral/alternate exam scores or corrected PS totals as 
 python tools/inspect_student_grade.py <SIS_USER_ID>
 ```
 
-Prints a detailed breakdown of every PS, LA, attendance, and RQ score for that student.
+Prints a detailed breakdown of every PS, each mid-quarter LA, the final,
+attendance, and RQ score for that student, followed by the summary-only LA
+aggregate and overall-grade calculation.
 This is an instructor utility for targeted local review with private files in
 place. It is not safe for agentic AI workflows and should not be run by coding
 agents.
@@ -359,10 +361,10 @@ Problem set and learning assessment revisions are represented by separate Grades
 
 The original PH81 implementation used a 5-point rubric per revised problem:
 
-| Component | Points | Current rubric meaning |
-| --- | ---: | --- |
-| Reflection | 3 | 1 point for clearly identifying where the original solution went wrong, plus up to 2 points for the quality of the reflection |
-| Revision | 2 | Up to 2 points for the revised solution, with partial credit if the revision is not sufficiently complete |
+| Component  | Points | Current rubric meaning                                                                                                        |
+| ---------- | -----: | ----------------------------------------------------------------------------------------------------------------------------- |
+| Reflection | 3      | 1 point for clearly identifying where the original solution went wrong, plus up to 2 points for the quality of the reflection |
+| Revision   | 2      | Up to 2 points for the revised solution, with partial credit if the revision is not sufficiently complete                     |
 
 The current Gradescope rubric also uses non-credit/penalty items for cases such as no original solution tagged, unclear labeling that cannot be graded, or no reflection/revision submitted. Those items affect the exported reflection/revision score before this code reads it.
 
@@ -394,6 +396,7 @@ Instructors using a different reflection/revision scoring method should update t
 - Pro-rate does **not** apply to LAs.
 - `N_LEARNING_ASSESSMENTS` controls the numbered midterm LAs. For each `i` from 1 through `N_LEARNING_ASSESSMENTS`, configure the matching `la_i` weight in `WEIGHTS`; validation fails if one is missing.
 - Each LA is normalized to [0, 1] individually and weighted by its own entry in `WEIGHTS`.
+- The Category Scores sheet shows each numbered LA (original and revised) and the final individually. The weighted-average `la` and `la_revised` display values appear only in the two Summary sheets.
 
 ### Reading Quizzes
 
@@ -429,18 +432,19 @@ All scores are normalized to [0, 1].
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `ps{i}` / `ps{i}_revised` / `ps{i}_max`       | Per-PS raw scores                                                                                           |
 | `la{i}` / `la{i}_revised` / `la{i}_max`       | Per-LA raw scores                                                                                           |
-| `final` / `final_max`                         | Final exam raw score and max points; there is no `final_revised` column because the final has no revisions |
+| `final` / `final_max`                         | Final exam raw score and max points; there is no `final_revised` column because the final has no revisions  |
 | `pset` / `pset_revised`                       | PS category score [0, 1]                                                                                    |
 | `pset_subskills`                              | Problem set sub-skills score [0, 1]                                                                         |
-| `la{i}` / `la{i}_revised`                     | Individual LA score [0, 1]                                                                                  |
-| `la` / `la_revised`                           | Weighted-average LA display score [0, 1]                                                                    |
+| `la{i}` / `la{i}_revised`                     | Individual normalized LA score [0, 1] in Category Scores                                                    |
+| `final`                                       | Individual normalized final-exam score [0, 1] in Category Scores                                            |
+| `la` / `la_revised`                           | Weighted-average LA display score [0, 1] in Summary and Summary (Sorted) only                               |
 | `attendance`                                  | Attendance fraction [0, 1]                                                                                  |
 | `rq`                                          | Reading quiz mean [0, 1]                                                                                    |
 | `overall` / `overall_revised`                 | Weighted overall grade [0, 1]                                                                               |
 | `revision_benefit`                            | `overall_revised − overall`                                                                                 |
 | `zscore`                                      | Revised-score z-score relative to students above threshold                                                  |
 | `letter`                                      | Letter grade from revised overall score                                                                     |
-| `letter_round`                                | Letter grade rounded up when within `GRADE_ROUNDING_MARGIN` (stored separately; used by the Upload sheet) |
+| `letter_round`                                | Letter grade rounded up when within `GRADE_ROUNDING_MARGIN` (stored separately; used by the Upload sheet)   |
 
 ---
 

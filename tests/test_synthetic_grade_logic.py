@@ -321,11 +321,14 @@ class SyntheticGradeLogicTests(unittest.TestCase):
                 None,
                 la_ec_df=la_ec_df,
             )
+            overall = process_grades.calculate_overall_grade(result)
 
         self.assertAlmostEqual(result.loc[0, "la1_revised"], 1.0)
         self.assertAlmostEqual(result.loc[0, "la2_revised"], 0.9)
         self.assertAlmostEqual(result.loc[0, "la3_revised"], 0.7)
-        self.assertAlmostEqual(result.loc[0, "la_revised"], (1.0 + 0.9 + 0.7) / 3)
+        self.assertNotIn("la", result.columns)
+        self.assertNotIn("la_revised", result.columns)
+        self.assertAlmostEqual(overall.loc[0, "la_revised"], (1.0 + 0.9 + 0.7) / 3)
 
     def test_overall_grade_includes_third_learning_assessment_weight(self):
         category_scores = pd.DataFrame({
@@ -357,6 +360,8 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             result = process_grades.calculate_overall_grade(category_scores)
 
         self.assertAlmostEqual(result.loc[0, "overall_revised"], 1.0)
+        self.assertAlmostEqual(result.loc[0, "la"], 1.0)
+        self.assertAlmostEqual(result.loc[0, "la_revised"], 1.0)
 
     def test_manage_missing_scores_applies_manual_fraction_from_temp_workbook(self):
         roster = pd.DataFrame({
@@ -509,7 +514,6 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             "la1": [0.123456],
             "la2": [0.987654],
             "final": [0.555555],
-            "la": [0.456789],
             "la1_revised": [0.234567],
         })
 
@@ -535,15 +539,11 @@ class SyntheticGradeLogicTests(unittest.TestCase):
             cell.value: index + 1
             for index, cell in enumerate(worksheet[1])
         }
-        la_width = worksheet.column_dimensions[
-            openpyxl.utils.get_column_letter(header_map["la"])
-        ].width
-
         for column_name in ["la1", "la2", "final"]:
             col_idx = header_map[column_name]
             self.assertEqual(
                 worksheet.column_dimensions[openpyxl.utils.get_column_letter(col_idx)].width,
-                la_width,
+                8,
             )
             self.assertEqual(
                 worksheet.cell(row=2, column=col_idx).number_format,
